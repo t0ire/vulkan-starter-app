@@ -376,7 +376,7 @@ bool initialize(GLFWwindow* const window) {
 
 	vkb::InstanceBuilder ib;
 
-	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 1, 0))
+	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 3, 0))
 				 .request_validation_layers()
 				 .build();
 
@@ -405,7 +405,19 @@ bool initialize(GLFWwindow* const window) {
 
 	vkb::DeviceBuilder db(vkb_physical_device);
 
-	auto db_result = db.build();
+	VkPhysicalDeviceDynamicRenderingFeatures dynamic_rendering_features = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES,
+		.dynamicRendering = VK_TRUE,
+	};
+
+	VkPhysicalDeviceSynchronization2Features sync2_features = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES,
+		.pNext = &dynamic_rendering_features,
+		.synchronization2 = VK_TRUE,
+	};
+
+	auto db_result = db.add_pNext(&sync2_features).build();
+	
 	if (!db_result) {
 		std::cerr << db_result.error().message() << '\n';
 		return false;

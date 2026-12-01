@@ -76,13 +76,14 @@ int main() {
 		const double time = glfwGetTime();
 
 		glfwPollEvents();
+		// prepare() waits for the previous frame before update() writes shared buffers.
+		graphics::internal::FrameData fd = graphics::internal::prepare();
 		ImGui_ImplGlfw_NewFrame();
 
 		ImGui::NewFrame();
 		application::update(time);
 		ImGui::Render();
 
-		graphics::internal::FrameData fd = graphics::internal::prepare();
 		application::render(fd);
 		graphics::internal::finish(fd);
 		graphics::internal::submitAndPresent();
